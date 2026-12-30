@@ -30,6 +30,10 @@ U32 rateGroup3Context[Svc::ActiveRateGroup::CONNECTION_COUNT_MAX] = {};
 
 enum TopologyConstants {
     COMM_PRIORITY = 34,
+    // Matches the YAMCS seqNumWindow default
+    SDLS_ANTI_REPLAY_WINDOW = 10,
+    // Matches the vcId of the YAMCS TC link
+    SDLS_TC_VIRTUAL_CHANNEL = 1,
 };
 
 /**
@@ -56,6 +60,15 @@ void configureTopology(const TopologyState& state) {
 
     // File-backed AES-256 key shared by the SDLS encryptor/decryptor and YAMCS
     keyManager.configure(state.sdlsKeyFile, SDLS_KEY_SIZE);
+
+    // YAMCS sends TC frames under an incrementing IV, so refuse an authenticated frame whose IV is
+    // not one of the next SDLS_ANTI_REPLAY_WINDOW values after the last one accepted. The first
+    // frame after a start sets the reference, so the deployment follows wherever YAMCS's counter is
+    ComCcsdsSdls::decryptor.configureAntiReplay(true, SDLS_ANTI_REPLAY_WINDOW);
+
+    // Accept TC frames on the one virtual channel YAMCS sends on, so the security association is
+    // only ever used with that channel (CCSDS 355.0-B-2 4.2.4.3 a); the subtopology default accepts all
+    ComCcsds::tcDeframer.configure(SDLS_TC_VIRTUAL_CHANNEL, state.comCcsds.spacecraftId, false);
 }
 
 void setupTopology(const TopologyState& state) {

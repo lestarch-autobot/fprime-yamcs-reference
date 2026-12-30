@@ -25,3 +25,4 @@ yamcs-data/
 # SDLS key material
 sdls.key
 *.key
+sdls_link_tap.pid
