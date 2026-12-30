@@ -37,6 +37,8 @@ telemetry packets YamcsDeploymentPackets {
     FprimeYamcsReference.cmdSeq.CS_Errors
     ComCcsds.commsBufferManager.NoBuffs
     ComCcsds.commsBufferManager.EmptyBuffs
+    ComCcsds.apidSequenceValidator.MismatchCount
+    ComCcsds.apidSequenceValidator.ReportingEnabled
     ComCcsds.comQueue.comIngressDropped
     ComCcsds.comQueue.buffIngressDropped
     ComCcsds.comQueue.comManagedDropped
