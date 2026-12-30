@@ -46,6 +46,8 @@ def parse_arguments(arguments=None):
     parser.add_argument("--replay-after", type=int, default=0, metavar="N",
                         help="Replay the N-th TC frame once, right after relaying it. Default: never")
     parser.add_argument("--quiet-tm", action="store_true", help="Do not print TM frames")
+    parser.add_argument("--pid-file", default=None,
+                        help="Write the process id here once relaying, for scripts that request a replay")
     return parser.parse_args(arguments)
 
 
@@ -125,6 +127,9 @@ def main(arguments=None):
     selector.register(tc.socket, selectors.EVENT_READ, tc)
     print(f"[TAP] TM {args.tm_listen_port} -> {args.tm_forward_port}, TC {args.tc_listen_port} -> "
           f"{args.tc_forward_port}; kill -USR1 {os.getpid()} replays the last TC frame", flush=True)
+    if args.pid_file:
+        with open(args.pid_file, "w", encoding="utf-8") as pid_file:
+            pid_file.write(f"{os.getpid()}\n")
     try:
         while True:
             for key, _ in selector.select(timeout=0.2):

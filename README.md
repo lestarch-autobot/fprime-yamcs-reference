@@ -94,6 +94,11 @@ ComCcsdsSdls.decryptor.IvReplayed: Frame dropped on SA 1: IV [0, 0, 0, 0, 0, 0, 
 ComCcsdsSdls.sdlsDeframer.DecryptionFailed: Failed to decrypt frame: ANTI_REPLAY_FAILURE
 ```
 
+The same check runs in CI as an integration test,
+`FprimeYamcsReference/YamcsDeployment/test/int/test_sdls_anti_replay.py`: the CI link runs through the tap (started
+with `--pid-file sdls_link_tap.pid`), and the test has it replay a `CMD_NO_OP` frame, requires the
+`ANTI_REPLAY_FAILURE` event and no second execution, then commands again. The test is skipped when no tap is running.
+
 ### Limits of this reference
 
 - Nothing is persisted across a restart of the deployment. After a restart the first authenticated TC frame is

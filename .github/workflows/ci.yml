@@ -157,10 +157,17 @@ jobs:
       # Shared by YAMCS (fprime-gds.yml: yamcs-sdls-key-file) and the deployment (fprime-gds.yml: application-arguments -k)
       - name: "Generate SDLS AES-256 key"
         run: head -c 32 /dev/urandom > sdls.key
+      # Keyless relay between the deployment and YAMCS; test_sdls_anti_replay.py has it re-send a TC frame
+      - name: "Start SDLS link tap"
+        run: |
+          mkdir -p gds-logs
+          nohup python3 tools/sdls_link_tap.py --quiet-tm --pid-file sdls_link_tap.pid > gds-logs/sdls_link_tap.log 2>&1 &
       - name: "Run integration tests"
         uses: nasa/fprime-actions/run-integration-tests@devel
         with:
           ground-system: fprime-yamcs
+          # The deployment talks to the tap (51000), which relays to YAMCS (50000)
+          binary-args: -a 127.0.0.1 -p 51000
           gds-working-directory: "."
           test-working-directory: "."
           binary: ./build-artifacts/Linux/FprimeYamcsReference_YamcsDeployment/bin/FprimeYamcsReference_YamcsDeployment
@@ -175,6 +182,7 @@ jobs:
             --use-yamcs
             -v
             ./FprimeYamcsReference/YamcsDeployment/test/int/test_yamcs_file_transfer.py
+            ./FprimeYamcsReference/YamcsDeployment/test/int/test_sdls_anti_replay.py
             ./lib/fprime/Svc/PrmDb/test/int/test_cmd_PrmDb.py
             ./lib/fprime/Svc/CmdDispatcher/test/int/test_cmd_dispatcher.py
             ./lib/fprime/Svc/DpCatalog/test/int/test_cmd_dpCatalog.py
