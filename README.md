@@ -45,7 +45,8 @@ The deployment is built against the F´ branch that makes the SDLS IV a sequence
 - **Downlink.** `Svc.Ccsds.AesGcmEncryptor` sends each TM frame under an IV one greater than the frame before. The
   sequence starts from a random 96-bit value at every start of the deployment, so a restart under the same key file
   does not repeat an IV.
-- **Uplink.** `configureTopology` calls `ComCcsdsSdls::decryptor.configureAntiReplay(true, 10)`. YAMCS sends TC frames
+- **Uplink.** Anti-replay is on by default in `Svc.Ccsds.AesGcmDecryptor`; `configureTopology` states the window
+  explicitly with `ComCcsdsSdls::decryptor.configureAntiReplay(true, 10)`. YAMCS sends TC frames
   under an incrementing IV; the decryptor accepts an authenticated frame only when its IV is 1 to 10 ahead of the last
   one it accepted, and otherwise drops it with the `IvReplayed` warning. The first frame after a start is accepted
   whatever its IV and sets the reference.
