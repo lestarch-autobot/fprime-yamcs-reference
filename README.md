@@ -42,6 +42,8 @@ Running the binary by hand: `./FprimeYamcsReference_YamcsDeployment -a 127.0.0.1
 The deployment is built against the F´ branch that makes the SDLS IV a sequence number
 ([lestarch-autobot/fprime#567](https://github.com/lestarch-autobot/fprime/pull/567)):
 
+- **Virtual channel.** `configureTopology` restricts `ComCcsds::tcDeframer` to virtual channel 1, the one YAMCS
+  uplinks on, so the security association is used with that channel only; TC frames on any other are dropped.
 - **Downlink.** `Svc.Ccsds.AesGcmEncryptor` sends each TM frame under an IV one greater than the frame before. The
   sequence starts from a random 96-bit value at every start of the deployment, so a restart under the same key file
   does not repeat an IV.
